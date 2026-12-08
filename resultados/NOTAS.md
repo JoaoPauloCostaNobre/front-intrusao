@@ -38,7 +38,8 @@ nos resultados, mesmo com a mesma metodologia.
 | Data | Dia | Algoritmo | Treino usado | F1 Ataque obtido | F1 Vieira | Observação |
 |------|-----|-----------|--------------|------------------|-----------|------------|
 | 08/12/2026 | Terça | Isolation Forest | 302.269 (completo) | 0,00 (P=0,00 R=0,00) | 0,26 (P=0,16 R=0,79) | Normal: P=0,90 R=0,92 F1=0,91 (Vieira 0,96/0,55/0,70). Treino em 1,1 s. Ver diagnóstico no diário de 08/12. |
-| 08/12/2026 | Sexta | Isolation Forest | 289.753 (completo) | 0,37 (P=0,85 R=0,23) | 0,50 (P≈0,67 R≈0,40) | Normal: P=0,34 R=0,91 F1=0,49 (Vieira 0,28/0,56/0,37). Treino em 1,9 s. |
+| 08/12/2026 | Sexta | Isolation Forest | 289.753 (completo) | 0,37 (P=0,85 R=0,23) | 0,50 (P=0,67 R=0,39) | Normal: P=0,34 R=0,91 F1=0,49 (Vieira 0,28/0,56/0,37). Treino em 1,9 s. |
+| 08/12/2026 | Terça | LOF-Novelty | 302.269 (completo) | 0,25 (P=0,22 R=0,28) | 0,22 (P=0,17 R=0,31) | Normal: P=0,92 R=0,90 F1=0,91 (Vieira 0,92/0,83/0,87). Matriz: VP=3.804 FP=13.173 VN=116.371 FN=10.028 (Vieira: 4.270 / 21.463 / 108.081 / 9.562). Tempo: 171,6 s. **Resultado próximo ao de Vieira.** |
 
 Saídas completas (matriz de confusão e métricas das duas classes): `resultados/terca_if.json` e
 `resultados/sexta_if.json`.
@@ -71,8 +72,9 @@ Saídas completas (matriz de confusão e métricas das duas classes): `resultado
   scikit-learn 1.9.1 (`contamination="auto"`, limiar fixo em escore 0,5), o IF marca como ataque
   cerca de 8–9% do tráfego normal de teste. Os resultados de Vieira implicam que o IF dela marcou
   cerca de 44–45% do tráfego normal (revocação da classe Normal de 0,55 na terça e 0,56 na sexta).
-  O procedimento exato de decisão usado por Vieira precisa ser conferido no texto/código dela.
-  Ver diagnóstico no diário de 08/12/2026.
+  O texto de Vieira não descreve como a decisão Normal/Ataque foi tomada nos algoritmos em lote
+  (só cita limiar para o LOF-Stream) e não disponibiliza o código. Ver diagnóstico no diário de
+  08/12/2026.
 - **Versões das bibliotecas:** mais recentes que as de Vieira (ver seção 1).
 - **Semente aleatória:** 42, usada na divisão treino/teste e nos algoritmos que têm aleatoriedade.
   Vieira não informa a semente usada.
@@ -168,6 +170,45 @@ Saídas completas (matriz de confusão e métricas das duas classes): `resultado
   IF, a terça é reproduzida exatamente se o limiar marcar 45% dos normais; a sexta ainda tem uma
   diferença não explicada. É preciso consultar no texto (ou código) de Vieira como a decisão
   Normal/Ataque foi tomada (limiar, parâmetro `contamination`, uso de `predict` ou de escore).
-- Em execução: LOF-Novelty na terça (mais lento, por calcular distâncias entre fluxos).
-- **Próximo passo:** consultar o procedimento de decisão no texto de Vieira; executar LOF-Novelty,
-  LOF-Stream e One-Class SVM.
+- **LOF-Novelty, terça (parâmetros padrão):** F1 Ataque 0,25 (P=0,22, R=0,28) contra 0,22
+  (P=0,17, R=0,31) de Vieira; classe Normal: F1 0,91 contra 0,87. Resultado próximo ao publicado,
+  com a mesma ordem de grandeza na matriz de confusão. Tempo: 171,6 s.
+
+### 08/12/2026 — Leitura do TCC de Vieira (2024) e consolidação do diagnóstico do IF
+- Lido o texto completo de Vieira (2024), disponível no Repositório Institucional da UFU
+  (https://repositorio.ufu.br/handle/123456789/41849, arquivo "DeteccaoIntrusaoRedes.pdf", 65 f.).
+  Orientadora: Elaine Ribeiro de Faria Paiva. Aprovado em 26/04/2024.
+- O que o texto informa (com páginas da monografia):
+  - Ferramentas: Python com "Pandas, NumPy, Matplotlib e Scikit-Learn" para o cenário em lote;
+    PySAD e PyOD para o fluxo contínuo (p. 40–41). Versões das bibliotecas: **não informadas**.
+  - Algoritmos em lote: Isolation Forest, LOF e One-Class SVM com **valores padrão** ("os
+    parâmetros dos algoritmos não foram explorados, sendo que os valores padrão foram usados",
+    p. 49). Como a decisão Normal/Ataque foi tomada nesses três: **não informado**.
+  - LOF-Stream: "foi necessário configurar um parâmetro threshold, que é um limiar para separar
+    normal de ataque" (p. 41). O valor do limiar e o tamanho da janela: **não informados**.
+  - Divisão (Seção 3.4, p. 41): "Dos normais, 70% (aleatório) foi reservado para treino"; teste =
+    "30% (aleatório) do vetor de normais, concatenado com 100% do vetor de ataques". Semente:
+    **não informada**. Stream: "o modelo inicial foi treinado com os cem primeiros exemplos do
+    vetor de treino" (p. 41). Se o restante do treino é processado em fluxo antes do teste:
+    **não informado**.
+  - Normalização: **não mencionada** (nenhum passo de normalização na Seção 3.2).
+  - Código-fonte: **não disponibilizado** no texto.
+  - Tabelas 9 e 10 (p. 44–45): base bruta terça 445.909 instâncias (13.835 ataques), sexta 703.245
+    (288.923 ataques); após o pré-processamento, 445.645 (13.832) e 702.718 (288.785). Os valores
+    obtidos neste trabalho são idênticos (as 264 linhas removidas na terça também coincidem).
+  - Matrizes de confusão completas nos Apêndices A–D (p. 58–65). IF terça (Ataque positivo):
+    VP=10.902, FN=2.930, FP=57.969, VN=71.575. IF sexta: VP=113.902, FN=174.883, FP=55.252,
+    VN=68.928. Ou seja, o IF de Vieira marcou como ataque cerca de 45% do tráfego normal de teste
+    **nos dois dias**, enquanto os demais algoritmos dela marcaram entre 10% e 24%.
+- Mais uma hipótese testada e **descartada**: IF treinado com poucas instâncias (100, 256 ou 1.000,
+  como o modelo inicial do stream). Com treino pequeno, o IF fica ainda mais conservador
+  (marca menos normais como ataque), e não mais alarmista; não reproduz Vieira.
+- **Conclusão sobre o IF:** pré-processamento, divisão e ordenação dos escores reproduzem Vieira
+  (na terça, com o mesmo limiar, o F1 é idêntico: 0,26). O limiar que gerou ~45% de alarmes falsos
+  no IF dela não é o padrão do scikit-learn atual e não está documentado no texto. Na sexta, mesmo
+  com esse limiar, há diferença (F1 0,71 contra 0,50). Como o objetivo da Etapa 2 é validar a
+  implementação, e não reproduzir números de uma configuração não documentada, a proposta é
+  registrar essa divergência no Capítulo 4, mantendo os parâmetros padrão. **Decisão a confirmar
+  com o orientador.**
+- **Próximo passo:** executar LOF-Novelty na sexta, LOF-Stream e One-Class SVM; protótipo da tela
+  de métricas (Etapa 3).

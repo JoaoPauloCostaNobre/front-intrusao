@@ -1,0 +1,35 @@
+{
+  "dia": "terca",
+  "algoritmo": "LOF - Novelty",
+  "seed": 42,
+  "max_treino": null,
+  "n_treino": 302269,
+  "n_teste": 143376,
+  "tempo_s": 171.6,
+  "metricas": {
+    "matriz": {
+      "VP": 3804,
+      "FP": 13173,
+      "VN": 116371,
+      "FN": 10028
+    },
+    "normal": {
+      "precisao": 0.9206639293032381,
+      "revocacao": 0.8983125424566171,
+      "f1": 0.9093509101635912
+    },
+    "ataque": {
+      "precisao": 0.2240678565117512,
+      "revocacao": 0.2750144592249855,
+      "f1": 0.24694082897854522
+    }
+  },
+  "referencia_vieira": {
+    "f1_ataque": 0.22,
+    "normal": [
+      0.92,
+      0.83,
+      0.87
+    ]
+  }
+}
