@@ -37,8 +37,11 @@ nos resultados, mesmo com a mesma metodologia.
 
 | Data | Dia | Algoritmo | Treino usado | F1 Ataque obtido | F1 Vieira | Observação |
 |------|-----|-----------|--------------|------------------|-----------|------------|
+| 08/12/2026 | Terça | Isolation Forest | 302.269 (completo) | 0,00 (P=0,00 R=0,00) | 0,26 (P=0,16 R=0,79) | Normal: P=0,90 R=0,92 F1=0,91 (Vieira 0,96/0,55/0,70). Treino em 1,1 s. Ver diagnóstico no diário de 08/12. |
+| 08/12/2026 | Sexta | Isolation Forest | 289.753 (completo) | 0,37 (P=0,85 R=0,23) | 0,50 (P≈0,67 R≈0,40) | Normal: P=0,34 R=0,91 F1=0,49 (Vieira 0,28/0,56/0,37). Treino em 1,9 s. |
 
-*(Nenhuma execução ainda: aguardando os CSVs do CICIDS2017 na pasta `dados/`.)*
+Saídas completas (matriz de confusão e métricas das duas classes): `resultados/terca_if.json` e
+`resultados/sexta_if.json`.
 
 ---
 
@@ -64,6 +67,12 @@ nos resultados, mesmo com a mesma metodologia.
   **A conferir no texto de Vieira:** se, após o modelo inicial de 100 instâncias, o restante do
   conjunto de **treino** também é processado em fluxo antes do teste. A implementação atual passa
   direto do modelo inicial para o conjunto de **teste**.
+- **Limiar de decisão do Isolation Forest (em investigação):** com os parâmetros padrão do
+  scikit-learn 1.9.1 (`contamination="auto"`, limiar fixo em escore 0,5), o IF marca como ataque
+  cerca de 8–9% do tráfego normal de teste. Os resultados de Vieira implicam que o IF dela marcou
+  cerca de 44–45% do tráfego normal (revocação da classe Normal de 0,55 na terça e 0,56 na sexta).
+  O procedimento exato de decisão usado por Vieira precisa ser conferido no texto/código dela.
+  Ver diagnóstico no diário de 08/12/2026.
 - **Versões das bibliotecas:** mais recentes que as de Vieira (ver seção 1).
 - **Semente aleatória:** 42, usada na divisão treino/teste e nos algoritmos que têm aleatoriedade.
   Vieira não informa a semente usada.
@@ -119,3 +128,46 @@ nos resultados, mesmo com a mesma metodologia.
     das métricas; os detectores hoje devolvem apenas 0/1 e precisarão expor o escore.
 - **Próximo passo:** (1) decidir sobre a instalação da PySAD; (2) baixar os CSVs do CICIDS2017 e
   executar a Etapa 2 com a base real.
+
+### 08/12/2026 — Primeira execução da Etapa 2 com a base real (Isolation Forest)
+- Baixado o arquivo `MachineLearningCSV.zip` (235 MB) do site oficial do CIC/UNB. Conferido o
+  conteúdo antes de extrair: apenas os 8 arquivos CSV esperados. Extraídos para `dados/` somente
+  os 4 usados no trabalho (terça e as três partes de sexta). Os CSVs não são versionados.
+- **Pré-processamento validado — reproduz Vieira exatamente:**
+  - terça: 445.909 linhas → **445.645 instâncias** (264 removidas por nulos/infinitos),
+    **13.832 ataques**, 79 → **74 colunas**;
+  - divisão terça: **302.269 treino / 143.376 teste** (13.832 ataques no teste);
+  - divisão sexta: **289.753 treino / 412.965 teste** (288.785 ataques no teste).
+  Todos os valores são idênticos aos de Vieira (2024) (Figura 5 do documento do TCC).
+- **Isolation Forest (parâmetros padrão, semente 42)** — resultados na seção 2:
+  - terça: F1 Ataque 0,00 (o IF marcou só 2 dos 13.832 ataques); Vieira: 0,26;
+  - sexta: F1 Ataque 0,37; Vieira: 0,50.
+- **Diagnóstico da diferença (scripts auxiliares, sem alterar o código do projeto):**
+  1. *Divisão aleatória × sequencial:* repetir com os 70% de treino tomados na ordem do arquivo
+     (em vez de sorteados) e com outra semente (0) não mudou o resultado da terça (F1 0,00).
+     Hipótese descartada.
+  2. *Escore × limiar:* o IF atribui um escore de anomalia a cada fluxo; o rótulo "ataque" é
+     dado quando o escore passa de um limiar (0,5 no padrão do scikit-learn). Na terça, a AUC
+     do escore é 0,687 (os ataques tendem a ter escore maior que os normais, mas com muita
+     sobreposição). Ajustando o limiar para marcar 45% dos normais — a proporção que os
+     resultados de Vieira implicam —, o IF obtém **revocação 0,79 e precisão 0,16 na classe
+     Ataque, exatamente os valores de Vieira**. Conclusão para a terça: a ordenação dos escores
+     é a mesma de Vieira; a diferença está no **limiar de decisão**.
+  3. *Sexta com o mesmo raciocínio:* marcando 44% dos normais, o IF obtém revocação 0,65 e
+     precisão 0,78 (AUC 0,652), enquanto os números de Vieira implicam revocação ≈ 0,40 e
+     precisão ≈ 0,67. O limiar sozinho **não** explica a sexta.
+  4. *Normalização ajustada separadamente no treino e no teste* (StandardScaler e MinMaxScaler):
+     não reproduz Vieira em nenhum dos dias (resultados iguais ou piores). Hipótese descartada.
+     Com a normalização feita corretamente, o IF dá o mesmo resultado que sem normalização, o
+     que é esperado: o IF não depende da escala dos atributos.
+- O diagnóstico do item 2 ficou salvo no projeto como `replicacao/diagnostico_limiar_if.py`
+  (`python replicacao/diagnostico_limiar_if.py --dia terca`). Saída: terça, com o limiar de
+  Vieira, **F1 Ataque = 0,26 (igual a Vieira)**; sexta, com o limiar de Vieira, F1 = 0,71
+  (Vieira: 0,50).
+- **Conclusão parcial:** o pré-processamento e a divisão reproduzem Vieira com exatidão. Para o
+  IF, a terça é reproduzida exatamente se o limiar marcar 45% dos normais; a sexta ainda tem uma
+  diferença não explicada. É preciso consultar no texto (ou código) de Vieira como a decisão
+  Normal/Ataque foi tomada (limiar, parâmetro `contamination`, uso de `predict` ou de escore).
+- Em execução: LOF-Novelty na terça (mais lento, por calcular distâncias entre fluxos).
+- **Próximo passo:** consultar o procedimento de decisão no texto de Vieira; executar LOF-Novelty,
+  LOF-Stream e One-Class SVM.

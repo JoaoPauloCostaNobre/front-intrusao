@@ -1,0 +1,35 @@
+{
+  "dia": "terca",
+  "algoritmo": "Isolation Forest",
+  "seed": 42,
+  "max_treino": null,
+  "n_treino": 302269,
+  "n_teste": 143376,
+  "tempo_s": 1.1,
+  "metricas": {
+    "matriz": {
+      "VP": 2,
+      "FP": 10934,
+      "VN": 118610,
+      "FN": 13830
+    },
+    "normal": {
+      "precisao": 0.8955753548776805,
+      "revocacao": 0.9155962452911752,
+      "f1": 0.905475143520215
+    },
+    "ataque": {
+      "precisao": 0.000182882223847842,
+      "revocacao": 0.00014459224985540774,
+      "f1": 0.00016149870801033592
+    }
+  },
+  "referencia_vieira": {
+    "f1_ataque": 0.26,
+    "normal": [
+      0.96,
+      0.55,
+      0.7
+    ]
+  }
+}
