@@ -252,3 +252,15 @@ Saídas completas (matriz de confusão e métricas das duas classes): `resultado
   divisão. Fica como ponto a investigar e a discutir com o orientador.
 - **Próximo passo:** executar LOF-Stream e One-Class SVM (o OCSVM pode levar horas com o treino
   completo).
+
+### 08/12/2026 — Preparação da reunião de orientação (18h30)
+- Preparado um roteiro com o estado do projeto, os resultados da Etapa 2, o protótipo da tela e
+  as questões em aberto para o orientador:
+  1. IF: manter parâmetros padrão e registrar a divergência, ou ajustar o limiar?
+  2. Sexta-feira: registrar a divergência ou investigar mais?
+  3. One-Class SVM: é permitido amostrar o treino?
+  4. LOF-Stream: PySAD ou implementação própria; o restante do treino passa pelo fluxo antes do
+     teste?
+  5. Etapa 4: preferência de API de LLM?
+  6. O repositório pode ficar público?
+- As respostas devem ser registradas aqui depois da reunião.
