@@ -14,6 +14,10 @@ a seção 3 lista as diferenças de metodologia; a seção 4 é o diário, em or
 | Item | Versão |
 |---|---|
 | Sistema operacional | Windows 11 Pro (10.0.26200) |
+| Processador | AMD Ryzen 5 5500 (6 núcleos) |
+| Memória RAM | 16 GB |
+| Placa de vídeo | AMD Radeon RX 6600 (8 GB) — não usada pelos algoritmos da Etapa 2 (scikit-learn roda na CPU) |
+| Node.js | 26.14.0 (camada View) |
 | Python | 3.14.7 |
 | numpy | 2.5.5 |
 | pandas | 3.1.1 |
