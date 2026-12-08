@@ -1,5 +1,7 @@
 # Front-Intrusão
 
+**Front-Intrusão: aplicação front-end para detecção de intrusão integrando detecção de outliers e LLM**
+
 Aplicação web para **detecção de intrusão em redes** com algoritmos de **detecção de outliers**,
 apresentação de métricas de desempenho e **explicação dos resultados em linguagem natural por um
 modelo de linguagem (LLM)**.
@@ -10,7 +12,7 @@ Trabalho de Conclusão de Curso — Bacharelado em Ciência da Computação
 | | |
 |---|---|
 | **Autor** | João Paulo Costa Nobre |
-| **Orientador** | Prof. Dr. Rodrigo Elias |
+| **Orientador** | Prof. Dr. Rodrigo Elias Francisco |
 | **Conclusão prevista** | meados de 2027 |
 
 ---
@@ -32,18 +34,23 @@ Trabalho de Conclusão de Curso — Bacharelado em Ciência da Computação
 ## Objetivo
 
 Sistemas de detecção de intrusão baseados em anomalias aprendem o comportamento **normal** do
-tráfego e sinalizam como suspeito o que foge desse padrão. Os resultados desses algoritmos (matriz de
-confusão, precisão, revocação, F1) são difíceis de interpretar para quem não é especialista.
+tráfego e sinalizam como suspeito o que foge desse padrão. Os resultados desses algoritmos (escores
+de anomalia, matriz de confusão, precisão, revocação, F1) são difíceis de interpretar para quem não
+é especialista em aprendizado de máquina.
 
-O Front-Intrusão propõe uma aplicação que:
+O Front-Intrusão é uma aplicação voltada a **desenvolvedores e administradores de rede não
+especialistas**, que:
 
 1. recebe dados de tráfego de rede (base **CICIDS2017**);
 2. executa algoritmos de detecção de outliers sobre eles;
-3. exibe as métricas de avaliação de cada algoritmo e a comparação entre eles;
-4. usa um **LLM** para explicar os resultados em linguagem natural.
+3. exibe as métricas de avaliação de cada algoritmo e a comparação entre eles, deixando visíveis
+   suas limitações;
+4. usa um **LLM** como camada explicativa complementar (e não como classificador) para traduzir os
+   resultados em explicações e recomendações em linguagem natural.
 
-A primeira etapa do trabalho é a **replicação do estudo correlato de Vieira (2024, UFU)**, para
-validar que os algoritmos e o pré-processamento estão corretos antes de construir a aplicação.
+O trabalho não propõe um novo algoritmo de detecção. Os algoritmos e a metodologia vêm do estudo
+correlato de **Vieira (2024, UFU)**, que é reproduzido na aplicação apenas para **validar a
+implementação**.
 
 ---
 
@@ -89,8 +96,8 @@ front-intrusao/
 │   │   ├── preprocessing.py   # carga e limpeza do CICIDS2017, divisão treino/teste
 │   │   ├── detectors.py       # Isolation Forest, LOF, One-Class SVM, LOF-Stream
 │   │   └── metrics.py         # matriz de confusão, precisão, revocação, F1
-│   └── controller/            # API REST (Etapa 2)
-├── frontend/                  # interface React + Vite (Etapa 2)
+│   └── controller/            # API REST (Etapa 3)
+├── frontend/                  # interface React + Vite (Etapa 3)
 ├── replicacao/
 │   └── outliers_replication.py  # script de replicação de Vieira (2024)
 ├── dados/                     # CSVs do CICIDS2017 (não versionados)
@@ -125,6 +132,11 @@ Resultado esperado: de 79 para 74 colunas (73 atributos + rótulo).
 ### Divisão treino/teste
 - **Treino:** 70% das instâncias **Normais** (os algoritmos aprendem apenas o comportamento normal).
 - **Teste:** os 30% restantes das Normais **+ 100% dos Ataques**.
+
+| Cenário | Treino | Teste | Ataques no teste |
+|---|---|---|---|
+| Terça-feira | 302.269 | 143.376 | 13.832 (≈ 9,6%) |
+| Sexta-feira | 289.753 | 412.965 | 288.785 (≈ 69,9%) |
 
 ### Algoritmos
 Todos com os **parâmetros padrão** da biblioteca, como em Vieira (2024):
@@ -177,7 +189,7 @@ pip install -r requirements.txt
 |---|---|
 | numpy, pandas | manipulação dos dados |
 | scikit-learn | algoritmos de detecção e métricas |
-| fastapi, uvicorn, python-multipart | API REST (Etapa 2) |
+| fastapi, uvicorn, python-multipart | API REST (Etapa 3) |
 
 ### Chave da API do LLM
 A chave **nunca** fica no código. Ela deve ser colocada em um arquivo `.env` na raiz do projeto
@@ -237,18 +249,38 @@ python replicacao\outliers_replication.py --dia terca --algos ocsvm --max-treino
 
 ## Situação do projeto
 
+Etapas conforme a metodologia do TCC (Seção 1.5):
+
 | Etapa | Descrição | Situação |
 |---|---|---|
-| 1 | Replicação de Vieira (2024): pré-processamento, algoritmos e métricas | em andamento |
-| 2 | API REST (Controller) | planejada |
-| 2 | Interface React (View) | planejada |
-| 3 | Serviço de explicação por LLM | planejada |
+| 1 | Levantamento bibliográfico e de aplicações com front-end para detecção de intrusão | Capítulo 2 escrito |
+| 2 | Integração do módulo de detecção: replicação de Vieira (2024) na camada Model | em andamento (código pronto; aguardando execução com a base real) |
+| 3 | Arquitetura e desenvolvimento da aplicação: API REST (Controller) e interface React (View) | planejada |
+| 4 | Integração com LLM: explicações e recomendações em linguagem natural | planejada |
+| 5 | Comparação qualitativa com outras aplicações (EveBox, Scirius/SELKS, Shovel e propostas da literatura) | planejada |
+
+---
+
+## Como citar
+
+NOBRE, J. P. C. **Front-Intrusão**: repositório do projeto. [S. l.]: GitHub, 2026. Disponível em:
+https://github.com/JoaoPauloCostaNobre/front-intrusao.
 
 ---
 
 ## Referências
 
-- SHARAFALDIN, I.; LASHKARI, A. H.; GHORBANI, A. A. *Toward Generating a New Intrusion Detection
-  Dataset and Intrusion Traffic Characterization*. ICISSP, 2018. (Base CICIDS2017)
-- VIEIRA (2024). Trabalho correlato — Universidade Federal de Uberlândia (UFU).
-- PEDREGOSA, F. et al. *Scikit-learn: Machine Learning in Python*. JMLR, 2011.
+- HOUSSEL, P. R. B. et al. Towards explainable network intrusion detection using large language
+  models. **arXiv preprint**, arXiv:2408.04342, 2024.
+- PEDREGOSA, F. et al. Scikit-learn: machine learning in Python. **Journal of Machine Learning
+  Research**, v. 12, p. 2825-2830, 2011.
+- SHARAFALDIN, I.; LASHKARI, A. H.; GHORBANI, A. A. Toward generating a new intrusion detection
+  dataset and intrusion traffic characterization. In: INTERNATIONAL CONFERENCE ON INFORMATION
+  SYSTEMS SECURITY AND PRIVACY (ICISSP), 4., 2018, Funchal. **Proceedings** [...]. SciTePress,
+  2018. p. 108-116.
+- VIEIRA, Y. M. **Detecção de Intrusão em Redes de Computadores Usando Técnicas de Detecção de
+  Outliers**. 2024. 65 f. Trabalho de Conclusão de Curso (Bacharelado em Ciência da Computação) –
+  Universidade Federal de Uberlândia, Uberlândia, 2024. Disponível em:
+  https://repositorio.ufu.br/handle/123456789/41849.
+- YILMAZ, S. F.; KOZAT, S. S. PySAD: a streaming anomaly detection framework in Python. **arXiv
+  preprint**, arXiv:2009.02572, 2020.

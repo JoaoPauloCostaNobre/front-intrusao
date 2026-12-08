@@ -1,4 +1,4 @@
-"""Replicação experimental de Vieira (2024) — Etapa 1 do TCC Front-Intrusão.
+"""Replicação experimental de Vieira (2024) — Etapa 2 do TCC Front-Intrusão.
 
 Usa a camada Model da aplicação (backend/model), de modo que o mesmo código
 serve para os experimentos e para a aplicação MVC.
