@@ -40,6 +40,7 @@ nos resultados, mesmo com a mesma metodologia.
 | 08/12/2026 | Terça | Isolation Forest | 302.269 (completo) | 0,00 (P=0,00 R=0,00) | 0,26 (P=0,16 R=0,79) | Normal: P=0,90 R=0,92 F1=0,91 (Vieira 0,96/0,55/0,70). Treino em 1,1 s. Ver diagnóstico no diário de 08/12. |
 | 08/12/2026 | Sexta | Isolation Forest | 289.753 (completo) | 0,37 (P=0,85 R=0,23) | 0,50 (P=0,67 R=0,39) | Normal: P=0,34 R=0,91 F1=0,49 (Vieira 0,28/0,56/0,37). Treino em 1,9 s. |
 | 08/12/2026 | Terça | LOF-Novelty | 302.269 (completo) | 0,25 (P=0,22 R=0,28) | 0,22 (P=0,17 R=0,31) | Normal: P=0,92 R=0,90 F1=0,91 (Vieira 0,92/0,83/0,87). Matriz: VP=3.804 FP=13.173 VN=116.371 FN=10.028 (Vieira: 4.270 / 21.463 / 108.081 / 9.562). Tempo: 171,6 s. **Resultado próximo ao de Vieira.** |
+| 08/12/2026 | Sexta | LOF-Novelty | 289.753 (completo) | 0,88 (P=0,95 R=0,82) | 0,55 (P=0,85 R=0,41) | Normal: P=0,68 R=0,89 F1=0,77 (Vieira 0,38/0,83/0,52). Matriz: VP=236.377 FP=13.061 VN=111.119 FN=52.408 (Vieira: 118.979 / 21.046 / 103.134 / 169.806). Tempo: 249,6 s. **Bem acima de Vieira.** |
 
 Saídas completas (matriz de confusão e métricas das duas classes): `resultados/terca_if.json` e
 `resultados/sexta_if.json`.
@@ -237,3 +238,17 @@ Saídas completas (matriz de confusão e métricas das duas classes): `resultado
   na arquitetura final (MVC), esses dados virão da API REST do Controller.
 - Verificação: compilação de produção sem erros (`npm run build`) e conferência visual da tela
   renderizada no navegador.
+
+### 08/12/2026 — LOF-Novelty na sexta-feira
+- Resultado (parâmetros padrão, semente 42): F1 Ataque **0,88** (P=0,95, R=0,82) contra **0,55**
+  (P=0,85, R=0,41) de Vieira. Classe Normal: F1 0,77 contra 0,52. Tempo: 249,6 s.
+- Observação (sem conclusão ainda): a fração de tráfego normal marcada como ataque é parecida
+  (10,5% aqui, 17,0% em Vieira), mas aqui o LOF detecta 82% dos ataques, contra 41% em Vieira.
+  O mesmo padrão apareceu no IF da sexta: com a mesma fração de alarmes falsos, a revocação aqui é
+  maior (0,65 contra 0,39). Na terça, os resultados ficam próximos aos de Vieira (LOF-Novelty) ou
+  idênticos com o mesmo limiar (IF). Ou seja, **a divergência se concentra na sexta-feira e vai
+  na direção de detectar mais ataques**. As contagens da sexta (instâncias, ataques, treino e
+  teste) são idênticas às de Vieira, então a causa não está no pré-processamento nem no tamanho da
+  divisão. Fica como ponto a investigar e a discutir com o orientador.
+- **Próximo passo:** executar LOF-Stream e One-Class SVM (o OCSVM pode levar horas com o treino
+  completo).

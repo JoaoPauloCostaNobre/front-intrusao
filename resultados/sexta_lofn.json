@@ -1,0 +1,35 @@
+{
+  "dia": "sexta",
+  "algoritmo": "LOF - Novelty",
+  "seed": 42,
+  "max_treino": null,
+  "n_treino": 289753,
+  "n_teste": 412965,
+  "tempo_s": 249.6,
+  "metricas": {
+    "matriz": {
+      "VP": 236377,
+      "FP": 13061,
+      "VN": 111119,
+      "FN": 52408
+    },
+    "normal": {
+      "precisao": 0.6795146978786378,
+      "revocacao": 0.8948220325334192,
+      "f1": 0.7724455783140487
+    },
+    "ataque": {
+      "precisao": 0.9476382908778935,
+      "revocacao": 0.818522430181623,
+      "f1": 0.878360828132577
+    }
+  },
+  "referencia_vieira": {
+    "f1_ataque": 0.55,
+    "normal": [
+      0.38,
+      0.83,
+      0.52
+    ]
+  }
+}
