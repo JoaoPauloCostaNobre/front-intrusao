@@ -212,3 +212,28 @@ Saídas completas (matriz de confusão e métricas das duas classes): `resultado
   com o orientador.**
 - **Próximo passo:** executar LOF-Novelty na sexta, LOF-Stream e One-Class SVM; protótipo da tela
   de métricas (Etapa 3).
+
+### 08/12/2026 — Protótipo da tela de métricas (início da Etapa 3, camada View)
+- Instalado o Node.js 26.14.0 (LTS) pelo `winget`.
+- Criado o projeto da camada View em `frontend/` com React 18.3.1 e Vite 5.4.10, com arquivos
+  escritos à mão (sem gerador), para cada parte ser explicável. Estrutura descrita em
+  `frontend/README.md`.
+- A tela implementa o "painel de métricas e matriz de confusão" e a "comparação entre algoritmos"
+  da Figura 4 do documento do TCC:
+  - seletor de dia (terça/sexta);
+  - três blocos que conferem o pré-processamento e a divisão com os números de Vieira;
+  - gráfico de barras agrupadas (SVG próprio, sem biblioteca de gráficos) com o F1 da classe
+    Ataque por algoritmo, "Este trabalho" x "Vieira (2024)"; algoritmos ainda não executados
+    aparecem como "não executado";
+  - ao clicar num algoritmo: as duas matrizes de confusão lado a lado e a tabela com precisão,
+    revocação e F1 das duas classes e a diferença para Vieira;
+  - área reservada para a explicação do LLM (Etapa 4);
+  - modo claro e escuro, conforme o sistema operacional.
+- Cores: azul para "Este trabalho" e laranja para "Vieira (2024)", tiradas de uma paleta
+  validada para daltonismo (as duas primeiras cores de uma paleta categórica testada).
+- Valores de Vieira usados na tela: Tabelas 12 e 13 e matrizes dos Apêndices A–D
+  (`frontend/src/vieira.js`).
+- **Limitação registrada:** no protótipo a View lê os arquivos `resultados/*.json` diretamente;
+  na arquitetura final (MVC), esses dados virão da API REST do Controller.
+- Verificação: compilação de produção sem erros (`npm run build`) e conferência visual da tela
+  renderizada no navegador.
