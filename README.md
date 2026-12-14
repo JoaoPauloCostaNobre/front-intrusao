@@ -77,13 +77,17 @@ A aplicação segue o padrão **Model–View–Controller**:
 Os scripts de experimento em `replicacao/` **reutilizam a mesma camada Model** da aplicação. Assim,
 o código validado na replicação é exatamente o código usado pela aplicação final.
 
-### Rotas previstas da API
+### Rotas da API
 
-| Método | Rota | Função |
-|---|---|---|
-| `POST` | `/upload` | Recebe e valida o CSV de tráfego |
-| `POST` | `/deteccao` | Executa os algoritmos escolhidos |
-| `POST` | `/explicacao` | Solicita ao LLM a explicação dos resultados |
+| Método | Rota | Função | Situação |
+|---|---|---|---|
+| `GET` | `/api/resultados`, `/api/referencia/{dia}` | Resultados obtidos e resultados de Vieira | pronta |
+| `POST` | `/api/deteccao` | Executa um algoritmo (em segundo plano) | pronta |
+| `GET` | `/api/tarefas/{id}` | Andamento da execução | pronta |
+| `POST` | `/upload` | Recebe e valida o CSV de tráfego | planejada |
+| `POST` | `/api/explicacao` | Solicita ao LLM a explicação dos resultados | Etapa 4 |
+
+Lista completa e explicação em [`backend/controller/README.md`](backend/controller/README.md).
 
 ---
 
@@ -95,8 +99,11 @@ front-intrusao/
 │   ├── model/
 │   │   ├── preprocessing.py   # carga e limpeza do CICIDS2017, divisão treino/teste
 │   │   ├── detectors.py       # Isolation Forest, LOF, One-Class SVM, LOF-Stream
-│   │   └── metrics.py         # matriz de confusão, precisão, revocação, F1
-│   └── controller/            # API REST (Etapa 3)
+│   │   ├── metrics.py         # matriz de confusão, precisão, revocação, F1
+│   │   ├── experimento.py     # experimento completo + persistência (usado pela API e pelo script)
+│   │   └── referencia.py      # resultados publicados por Vieira (2024)
+│   └── controller/
+│       └── api.py             # API REST em FastAPI (Etapa 3)
 ├── frontend/                  # interface React + Vite (Etapa 3)
 ├── replicacao/
 │   └── outliers_replication.py  # script de replicação de Vieira (2024)
@@ -211,6 +218,27 @@ Os CSVs não são versionados por causa do tamanho.
 
 ---
 
+## Executando a aplicação
+
+São dois servidores, cada um num terminal, a partir da raiz do projeto:
+
+```powershell
+# Terminal 1 — API (Controller + Model), com o ambiente virtual ativo
+.\.venv\Scripts\Activate.ps1
+uvicorn controller.api:app --app-dir backend --port 8000
+
+# Terminal 2 — interface (View); requer Node.js
+cd frontend
+npm install      # só na primeira vez
+npm run dev
+```
+
+Abra **http://localhost:5173**. Pela tela é possível escolher o dia, executar cada algoritmo e
+comparar os resultados com os de Vieira (2024). A documentação interativa da API fica em
+http://localhost:8000/docs.
+
+---
+
 ## Executando a replicação
 
 Com o ambiente virtual ativo, na raiz do projeto:
@@ -255,7 +283,7 @@ Etapas conforme a metodologia do TCC (Seção 1.5):
 |---|---|---|
 | 1 | Levantamento bibliográfico e de aplicações com front-end para detecção de intrusão | Capítulo 2 escrito |
 | 2 | Integração do módulo de detecção: replicação de Vieira (2024) na camada Model | em andamento (código pronto; aguardando execução com a base real) |
-| 3 | Arquitetura e desenvolvimento da aplicação: API REST (Controller) e interface React (View) | planejada |
+| 3 | Arquitetura e desenvolvimento da aplicação: API REST (Controller) e interface React (View) | em andamento (API e painel prontos; falta o upload de CSV) |
 | 4 | Integração com LLM: explicações e recomendações em linguagem natural | planejada |
 | 5 | Comparação qualitativa com outras aplicações (EveBox, Scirius/SELKS, Shovel e propostas da literatura) | planejada |
 

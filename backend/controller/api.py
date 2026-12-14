@@ -140,14 +140,26 @@ def iniciar_deteccao(pedido: PedidoDeteccao):
     return {"tarefa_id": tid}
 
 
+def _com_tempo(t: dict) -> dict:
+    """Cópia da tarefa com o tempo decorrido calculado."""
+    t = dict(t)
+    agora = t["fim"] or time.time()
+    t["decorrido_s"] = round(agora - t["inicio"], 1) if t["inicio"] else 0
+    return t
+
+
+@app.get("/api/tarefas")
+def listar_tarefas():
+    """Tarefas desta sessão da API, da mais recente para a mais antiga.
+    A tela usa isto para retomar o acompanhamento se a página for recarregada."""
+    return [_com_tempo(t) for t in sorted(tarefas.values(), key=lambda t: t["criada"], reverse=True)]
+
+
 @app.get("/api/tarefas/{tid}")
 def tarefa(tid: str):
     if tid not in tarefas:
         raise HTTPException(404, "Tarefa não encontrada.")
-    t = dict(tarefas[tid])
-    agora = t["fim"] or time.time()
-    t["decorrido_s"] = round(agora - t["inicio"], 1) if t["inicio"] else 0
-    return t
+    return _com_tempo(tarefas[tid])
 
 
 @app.post("/api/explicacao", status_code=501)

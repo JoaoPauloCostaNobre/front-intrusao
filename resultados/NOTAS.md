@@ -297,3 +297,31 @@ Saídas completas (matriz de confusão e métricas das duas classes): `resultado
 - **Ainda não implementado:** upload de CSV (Figura 4). Depende de uma decisão de método: com
   quais dados treinar o algoritmo quando o usuário envia um arquivo qualquer (questão para o
   orientador).
+
+### 14/12/2026 — Nova interface (View) integrada à API
+- A tela deixou de ler os arquivos JSON do disco e passou a obter todos os dados da API
+  (`frontend/src/api.js`). O servidor do Vite repassa as chamadas `/api/...` para o Controller.
+  Com isso, a limitação registrada no protótipo de 08/12 foi resolvida: o fluxo agora segue a
+  Figura 4 (View → Controller → Model → Controller → View).
+- Os resultados de Vieira usados na comparação saíram da View e passaram a vir do Model
+  (`backend/model/referencia.py`), pela rota `GET /api/referencia/{dia}`.
+- Interface redesenhada, pensada para o público não especialista:
+  - barra lateral com navegação e indicador de conexão com a API;
+  - indicadores de conferência do pré-processamento e da divisão ("igual a Vieira");
+  - gráfico do F1 da classe Ataque (este trabalho x Vieira) e um guia "Como ler as métricas" em
+    linguagem simples (precisão, revocação, F1);
+  - um cartão por algoritmo, com descrição em uma frase, F1 comparado, estado e botão
+    **Executar**. Durante a execução, o cartão mostra a etapa atual e o tempo decorrido; ao
+    terminar, um aviso informa a conclusão e a tela se atualiza sozinha;
+  - o One-Class SVM pede confirmação antes de executar, porque pode levar horas;
+  - detalhes do algoritmo escolhido: matrizes de confusão lado a lado e tabela das métricas;
+  - área reservada para a explicação do LLM (Etapa 4);
+  - modo claro e escuro e layout adaptado a telas pequenas;
+  - se a API estiver fora do ar, a tela mostra o comando para iniciá-la.
+- API: incluída a rota `GET /api/tarefas`, para a tela retomar o acompanhamento de uma execução
+  em andamento quando a página é recarregada.
+- Verificação: compilação sem erros; telas conferidas em modo claro e escuro; uma execução do
+  Isolation Forest (sexta) disparada pela API durante o teste gerou o mesmo resultado já salvo
+  (só o tempo mudou: 1,9 s → 2,0 s).
+- Um defeito encontrado e corrigido durante a conferência visual: um nome de classe CSS repetido
+  (barra lateral e cabeçalho da matriz de confusão) deformava a matriz.

@@ -23,6 +23,7 @@ Documentação interativa (gerada automaticamente pelo FastAPI): http://localhos
 | `GET` | `/api/resultados/{dia}/{algoritmo}` | Um resultado (404 se ainda não executado) |
 | `GET` | `/api/referencia/{dia}` | Resultados publicados por Vieira (2024) |
 | `POST` | `/api/deteccao` | Pede a execução de um algoritmo; devolve o id da tarefa (202) |
+| `GET` | `/api/tarefas` | Tarefas desta sessão (a tela retoma o acompanhamento após recarregar) |
 | `GET` | `/api/tarefas/{id}` | Andamento da execução (na fila → executando → concluída/erro) |
 | `POST` | `/api/explicacao` | Reservada para a Etapa 4 (LLM); hoje responde 501 |
 

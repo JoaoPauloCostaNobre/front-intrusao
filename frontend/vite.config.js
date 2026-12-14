@@ -5,8 +5,8 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   server: {
-    // Protótipo: a tela lê os JSON gerados em ../resultados (fora da pasta frontend).
-    // Na versão final esses dados virão da API REST (camada Controller).
-    fs: { allow: ['..'] },
+    // Tudo que a tela pede em /api/... é repassado para a API (Controller) em Python.
+    // Assim a View nunca lê arquivos do disco: ela só conversa com o Controller.
+    proxy: { '/api': 'http://127.0.0.1:8000' },
   },
 })

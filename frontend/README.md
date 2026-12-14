@@ -1,43 +1,54 @@
 # View (Etapa 3) — React + Vite
 
-Telas previstas: envio dos dados, painel de métricas e matriz de confusão, comparação entre
-algoritmos e painel de explicações (LLM). Só interface: todo processamento fica no back-end.
+Camada de interface do Front-Intrusão. Só exibe dados e repassa pedidos: todo processamento fica
+no Model (Python), e toda troca de dados passa pela API REST (Controller).
 
-## Estado atual: protótipo do painel de métricas
+## O que a tela tem
 
-Uma tela que mostra os resultados já obtidos na Etapa 2 (replicação de Vieira, 2024):
-
-- conferência do pré-processamento e da divisão treino/teste (contagens comparadas com Vieira);
-- gráfico de barras do F1 da classe Ataque por algoritmo, "Este trabalho" x "Vieira (2024)";
-- matriz de confusão e tabela de precisão, revocação e F1 (duas classes) do algoritmo escolhido;
-- espaço reservado para a explicação do LLM (Etapa 4).
-
-**Limitação do protótipo:** os dados são lidos direto dos arquivos `resultados/*.json` no momento
-da compilação. Na versão final, a tela receberá esses dados da API REST (camada Controller).
+- **Barra lateral:** navegação entre as seções e indicador de conexão com a API.
+- **Seletor de dia** (terça/sexta) e o tipo de ataque presente em cada dia.
+- **Indicadores:** instâncias após o pré-processamento, tamanhos de treino e teste (com a
+  conferência "igual a Vieira") e quantos algoritmos já foram executados.
+- **Gráfico de F1 da classe Ataque** por algoritmo: "Este trabalho" (azul) x "Vieira (2024)" (laranja).
+- **Como ler as métricas:** guia em linguagem simples para o público não especialista.
+- **Cartões dos algoritmos:** o que cada um faz, F1 comparado, estado (executado / não executado /
+  executando) e botão **Executar**. Durante a execução, o cartão mostra a etapa e o tempo decorrido.
+- **Detalhes do algoritmo escolhido:** matrizes de confusão lado a lado e tabela com precisão,
+  revocação e F1 das duas classes.
+- **Explicação em linguagem natural:** área reservada para o LLM (Etapa 4).
+- Modo claro e escuro (segue o sistema operacional) e layout adaptado a telas pequenas.
 
 ## Como executar
 
-Requer Node.js (LTS). Na pasta `frontend/`:
+A API precisa estar rodando (ver o README principal). Depois, na pasta `frontend/`:
 
 ```powershell
 npm install      # só na primeira vez
 npm run dev      # abre em http://localhost:5173
 ```
 
+O Vite repassa tudo o que a tela pede em `/api/...` para a API em `http://127.0.0.1:8000`
+(configuração em `vite.config.js`). Se a API estiver fora do ar, a tela mostra o comando para
+iniciá-la e um botão "Tentar de novo".
+
 ## Organização
 
 ```
 frontend/
-├── index.html              # página base
-├── vite.config.js          # configuração do Vite
+├── index.html                  # página base
+├── vite.config.js              # Vite + repasse de /api para o Controller
 └── src/
-    ├── main.jsx            # ponto de entrada
-    ├── App.jsx             # tela principal (painel de métricas)
-    ├── App.css             # estilos (modo claro e escuro)
-    ├── dados.js            # leitura dos resultados JSON
-    ├── vieira.js           # resultados publicados por Vieira (2024), para comparação
+    ├── main.jsx                # ponto de entrada
+    ├── App.jsx                 # tela principal: estado, chamadas à API, acompanhamento de tarefas
+    ├── App.css                 # estilos (tokens de cor, modo claro/escuro, responsivo)
+    ├── api.js                  # toda a comunicação com a API + formatação de números
     └── componentes/
-        ├── GraficoF1.jsx       # gráfico de barras em SVG
+        ├── BarraLateral.jsx    # navegação e estado da conexão
+        ├── CartaoAlgoritmo.jsx # cartão com F1, estado e botão de executar
+        ├── GraficoF1.jsx       # gráfico de barras em SVG (sem biblioteca)
         ├── MatrizConfusao.jsx  # matriz 2x2
-        └── TabelaMetricas.jsx  # precisão, revocação e F1
+        ├── TabelaMetricas.jsx  # precisão, revocação e F1 das duas classes
+        ├── ComoLer.jsx         # guia das métricas para não especialistas
+        ├── Avisos.jsx          # avisos de conclusão/erro
+        └── Icone.jsx           # ícones em SVG
 ```
