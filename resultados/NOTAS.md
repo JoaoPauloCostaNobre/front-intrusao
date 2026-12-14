@@ -268,3 +268,32 @@ Saídas completas (matriz de confusão e métricas das duas classes): `resultado
   5. Etapa 4: preferência de API de LLM?
   6. O repositório pode ficar público?
 - As respostas devem ser registradas aqui depois da reunião.
+
+### 14/12/2026 — Camada Controller: API REST (Etapa 3)
+- Respostas da reunião de 08/12 ainda não registradas; esta etapa foi escolhida por não depender
+  de nenhuma das questões em aberto.
+- **Camada Model reorganizada** (sem mudar nenhum resultado):
+  - `backend/model/experimento.py`: concentra a execução de um experimento completo
+    (carregar → pré-processar → dividir → treinar → classificar → métricas → salvar JSON). É usado
+    pelo script de replicação e pela API, para que os dois produzam o mesmo resultado. Os dados
+    pré-processados de cada dia ficam guardados em memória após a primeira leitura.
+  - `backend/model/referencia.py`: resultados publicados por Vieira (Tabelas 10–13 e Apêndices
+    A–D). Antes esses valores estavam na tela (View); no MVC, dados pertencem ao Model.
+  - Conferência: o Isolation Forest da terça, rodado pelo script já refatorado, gerou um JSON
+    idêntico ao anterior (exceto o tempo de execução).
+- **API REST com FastAPI** (`backend/controller/api.py`), rotas documentadas em
+  `backend/controller/README.md`: saúde, configuração, resultados, referência de Vieira, execução
+  de detecção e andamento de tarefa; a rota de explicação (Etapa 4) responde "não implementado".
+- **Decisão de projeto — execução em segundo plano:** como alguns algoritmos levam minutos ou
+  horas, `POST /api/deteccao` cria uma tarefa e responde na hora (HTTP 202); o algoritmo roda numa
+  thread separada, uma execução por vez, e a tela consulta o andamento a cada 2 s. Sem isso, a
+  tela ficaria travada e a conexão poderia expirar.
+- **Validação de entrada:** dias e algoritmos inválidos são recusados pela própria API
+  (ex.: `"quarta"` → erro 422); uma segunda execução simultânea é recusada (erro 409).
+- Testes manuais realizados: todas as rotas de consulta, erro 404 para algoritmo não executado,
+  erro 422 para dia inválido, erro 409 para execução simultânea e uma execução completa do
+  Isolation Forest (terça) pela API, passando pelas etapas "carregando" → "treinando" →
+  "concluída", com o mesmo resultado do script.
+- **Ainda não implementado:** upload de CSV (Figura 4). Depende de uma decisão de método: com
+  quais dados treinar o algoritmo quando o usuário envia um arquivo qualquer (questão para o
+  orientador).

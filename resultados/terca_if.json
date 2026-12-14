@@ -5,7 +5,7 @@
   "max_treino": null,
   "n_treino": 302269,
   "n_teste": 143376,
-  "tempo_s": 1.1,
+  "tempo_s": 1.0,
   "metricas": {
     "matriz": {
       "VP": 2,

@@ -13,18 +13,14 @@ Os resultados são salvos em resultados/<dia>_<algoritmo>.json.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
-import time
 from pathlib import Path
-
-import numpy as np
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "backend"))
 
-from model.detectors import NOMES, criar_detector  # noqa: E402
-from model.metrics import REFERENCIA_VIEIRA, avaliar  # noqa: E402
+from model.detectors import NOMES  # noqa: E402
+from model.experimento import rodar, salvar  # noqa: E402
 from model.preprocessing import ESPERADO, carregar_dia, preprocessar, separar_treino_teste  # noqa: E402
 
 
@@ -52,30 +48,20 @@ def main():
     X_tr, X_te, y_te = separar_treino_teste(df, seed=a.seed)
     print(f"Treino: {br(len(X_tr))} | Teste: {br(len(X_te))} ({br(int(y_te.sum()))} ataques)")
 
-    Path(a.saida).mkdir(parents=True, exist_ok=True)
     for alg in a.algos.split(","):
         alg = alg.strip()
-        Xt = X_tr
-        if a.max_treino and len(Xt) > a.max_treino and alg != "lofs":
-            idx = np.random.default_rng(a.seed).choice(len(Xt), a.max_treino, replace=False)
-            Xt = Xt[idx]
+        if a.max_treino and len(X_tr) > a.max_treino and alg != "lofs":
             print(f"[{NOMES[alg]}] AVISO: treino reduzido para {br(a.max_treino)} instâncias")
         print(f"\n== {NOMES[alg]} ({a.dia}) — treinando...", flush=True)
-        t0 = time.time()
-        det = criar_detector(alg, seed=a.seed).fit(Xt)
-        pred = det.predict(X_te)
-        seg = time.time() - t0
-        m = avaliar(y_te, pred)
-        ref = REFERENCIA_VIEIRA[a.dia][alg]
+        # Mesmo código usado pela API (backend/model/experimento.py)
+        out = rodar(a.dia, alg, X_tr, X_te, y_te, seed=a.seed, max_treino=a.max_treino)
+        salvar(out, alg, Path(a.saida))
+        m, ref = out["metricas"], out["referencia_vieira"]
         at, no = m["ataque"], m["normal"]
-        print(f"Tempo: {seg:.1f} s | Matriz: {m['matriz']}")
+        print(f"Tempo: {out['tempo_s']:.1f} s | Matriz: {m['matriz']}")
         print(f"Ataque  P={at['precisao']:.2f} R={at['revocacao']:.2f} F1={at['f1']:.2f}   (Vieira F1={ref['f1_ataque']:.2f})")
         rp, rr, rf = ref["normal"]
         print(f"Normal  P={no['precisao']:.2f} R={no['revocacao']:.2f} F1={no['f1']:.2f}   (Vieira P={rp:.2f} R={rr:.2f} F1={rf:.2f})")
-        out = {"dia": a.dia, "algoritmo": NOMES[alg], "seed": a.seed, "max_treino": a.max_treino,
-               "n_treino": int(len(Xt)), "n_teste": int(len(X_te)), "tempo_s": round(seg, 1),
-               "metricas": m, "referencia_vieira": ref}
-        (Path(a.saida) / f"{a.dia}_{alg}.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 if __name__ == "__main__":
